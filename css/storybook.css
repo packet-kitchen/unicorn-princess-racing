@@ -1,0 +1,722 @@
+/* ============================================================
+   Unicorn Princess Racing - Storybook Design System
+   Soft watercolors, magical forests, fairy tale aesthetics
+   ============================================================ */
+
+:root {
+    /* Pastel Storybook Palette */
+    --pink-soft: #ffd6e8;
+    --pink-medium: #ffb3d9;
+    --pink-deep: #ff8fc7;
+    --lavender: #e6d6ff;
+    --lavender-deep: #c9b3ff;
+    --mint: #d6f5e6;
+    --mint-deep: #a8e6cf;
+    --peach: #ffe6d6;
+    --peach-deep: #ffccb3;
+    --sky: #d6ecff;
+    --sky-deep: #b3d9ff;
+    --gold: #fff4d6;
+    --gold-deep: #ffe6a8;
+    --cream: #fffaf5;
+    --brown-soft: #d4c4b8;
+    --text-dark: #5a4a5a;
+    --text-medium: #8a7a8a;
+
+    /* Fonts */
+    --font-story: 'Georgia', 'Times New Roman', serif;
+    --font-round: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-round);
+    background: linear-gradient(180deg, #ffd6e8 0%, #e6d6ff 50%, #d6ecff 100%);
+    min-height: 100vh;
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+
+/* ============================================================
+   Magical Background Elements
+   ============================================================ */
+
+.storybook-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 50px;
+    padding: 20px 40px;
+    filter: blur(2px);
+    animation: float-cloud 20s ease-in-out infinite;
+}
+
+.cloud::before,
+.cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+}
+
+.cloud::before {
+    width: 60px;
+    height: 60px;
+    top: -20px;
+    left: 20px;
+}
+
+.cloud::after {
+    width: 40px;
+    height: 40px;
+    top: -10px;
+    right: 20px;
+}
+
+.cloud-1 { top: 10%; left: 5%; animation-delay: 0s; }
+.cloud-2 { top: 20%; right: 10%; animation-delay: -5s; transform: scale(0.8); }
+.cloud-3 { top: 60%; left: 80%; animation-delay: -10s; transform: scale(0.6); }
+
+@keyframes float-cloud {
+    0%, 100% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(30px) translateY(-10px); }
+}
+
+.sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: white;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: twinkle 2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+}
+
+/* ============================================================
+   Screen Container
+   ============================================================ */
+
+.screen {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 20px;
+}
+
+.screen-frame {
+    background: var(--cream);
+    border-radius: 30px;
+    box-shadow:
+        0 20px 60px rgba(180, 140, 180, 0.3),
+        0 0 0 8px rgba(255, 255, 255, 0.5),
+        0 0 0 12px var(--pink-soft);
+    padding: 40px;
+    max-width: 900px;
+    width: 95%;
+    max-height: 90vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
+
+.title-magical {
+    font-family: var(--font-story);
+    font-size: 3.5rem;
+    font-weight: bold;
+    text-align: center;
+    background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep), var(--sky-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    font-size: 1.3rem;
+    text-align: center;
+    color: var(--text-medium);
+    margin-bottom: 30px;
+    font-style: italic;
+}
+
+.section-title {
+    font-family: var(--font-story);
+    font-size: 2rem;
+    color: var(--pink-deep);
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+.btn-magical {
+    font-family: var(--font-round);
+    font-size: 1.4rem;
+    font-weight: bold;
+    padding: 18px 50px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--pink-medium), var(--lavender-deep));
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow:
+        0 6px 0 var(--pink-deep),
+        0 10px 20px rgba(180, 140, 180, 0.4);
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.btn-magical:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 8px 0 var(--pink-deep),
+        0 14px 25px rgba(180, 140, 180, 0.5);
+}
+
+.btn-magical:active {
+    transform: translateY(4px);
+    box-shadow:
+        0 2px 0 var(--pink-deep),
+        0 5px 10px rgba(180, 140, 180, 0.4);
+}
+
+.btn-magical.btn-large {
+    font-size: 1.8rem;
+    padding: 22px 70px;
+}
+
+.btn-magical.btn-mint {
+    background: linear-gradient(135deg, var(--mint-deep), #88d4b8);
+    box-shadow: 0 6px 0 #6bb89a, 0 10px 20px rgba(140, 180, 160, 0.4);
+}
+
+.btn-magical.btn-gold {
+    background: linear-gradient(135deg, var(--gold-deep), #ffd98a);
+    box-shadow: 0 6px 0 #e6c86a, 0 10px 20px rgba(180, 160, 100, 0.4);
+    color: var(--text-dark);
+    text-shadow: none;
+}
+
+/* ============================================================
+   Cards & Panels
+   ============================================================ */
+
+.card-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.card-choice {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    width: 200px;
+    text-align: center;
+    cursor: pointer;
+    border: 4px solid transparent;
+    box-shadow: 0 8px 20px rgba(180, 140, 180, 0.2);
+    transition: all 0.2s ease;
+}
+
+.card-choice:hover {
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 14px 30px rgba(180, 140, 180, 0.3);
+}
+
+.card-choice.selected {
+    border-color: var(--pink-deep);
+    background: linear-gradient(180deg, white, var(--pink-soft));
+    box-shadow: 0 0 0 4px var(--pink-medium), 0 14px 30px rgba(180, 140, 180, 0.3);
+}
+
+.card-choice .card-emoji {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.card-choice .card-name {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--text-dark);
+}
+
+.card-choice .card-desc {
+    font-size: 0.9rem;
+    color: var(--text-medium);
+    margin-top: 5px;
+}
+
+/* ============================================================
+   HUD (Heads-Up Display) for Race Screen
+   ============================================================ */
+
+.hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(180, 140, 180, 0.2);
+}
+
+.hud-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.hud-position {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--gold-deep), var(--peach-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hud-lap {
+    background: var(--lavender);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 1.2rem;
+}
+
+.hud-item-slot {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    border: 4px dashed var(--pink-medium);
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 10px var(--gold-deep); }
+    50% { box-shadow: 0 0 25px var(--gold-deep), 0 0 40px var(--pink-medium); }
+}
+
+/* ============================================================
+   Race Track Visualization
+   ============================================================ */
+
+.race-viewport {
+    background: linear-gradient(180deg, var(--mint) 0%, var(--mint-deep) 100%);
+    border-radius: 24px;
+    height: 350px;
+    position: relative;
+    overflow: hidden;
+    border: 6px solid white;
+    box-shadow: inset 0 0 30px rgba(100, 160, 130, 0.2);
+}
+
+.track-road {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 40% at 50% 50%, transparent 55%, var(--brown-soft) 56%, var(--brown-soft) 75%, transparent 76%),
+        linear-gradient(180deg, var(--mint) 0%, var(--mint-deep) 100%);
+}
+
+.track-center-line {
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, white 0px, white 20px, transparent 20px, transparent 40px);
+    transform: translateY(-50%);
+    opacity: 0.6;
+}
+
+.racer {
+    position: absolute;
+    font-size: 3rem;
+    transition: left 0.3s ease, top 0.3s ease;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+    z-index: 10;
+}
+
+.racer-player {
+    font-size: 3.5rem;
+    z-index: 20;
+    animation: bob 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+}
+
+.racer-name {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+/* ============================================================
+   Steering Controls
+   ============================================================ */
+
+.controls-area {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 25px;
+}
+
+.btn-steer {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: none;
+    font-size: 3rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--pink-medium), var(--pink-deep));
+    color: white;
+    box-shadow:
+        0 6px 0 #d96aa8,
+        0 10px 20px rgba(180, 140, 180, 0.4);
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-steer:hover {
+    transform: scale(1.05);
+}
+
+.btn-steer:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #d96aa8, 0 5px 10px rgba(180, 140, 180, 0.4);
+}
+
+.btn-steer.btn-right {
+    background: linear-gradient(135deg, var(--lavender-deep), #a88ae6);
+    box-shadow: 0 6px 0 #8a6ac6, 0 10px 20px rgba(140, 120, 180, 0.4);
+}
+
+.btn-steer.btn-right:active {
+    box-shadow: 0 2px 0 #8a6ac6, 0 5px 10px rgba(140, 120, 180, 0.4);
+}
+
+/* ============================================================
+   Item Display
+   ============================================================ */
+
+.item-showcase {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.item-bubble {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    border: 4px solid white;
+    box-shadow: 0 6px 15px rgba(180, 140, 180, 0.3);
+}
+
+.item-rainbow { background: linear-gradient(135deg, #ffb3d9, #ffd6a8, #d6f5e6, #d6ecff, #e6d6ff); }
+.item-star { background: linear-gradient(135deg, var(--gold-deep), #ffd98a); }
+.item-bubble-shield { background: linear-gradient(135deg, var(--sky), var(--sky-deep)); }
+.item-heart { background: linear-gradient(135deg, var(--pink-soft), var(--pink-medium)); }
+
+/* ============================================================
+   Results / Victory Screen
+   ============================================================ */
+
+.podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 15px;
+    margin: 30px 0;
+    height: 200px;
+}
+
+.podium-place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.podium-block {
+    width: 120px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.podium-1 .podium-block { height: 160px; background: linear-gradient(180deg, var(--gold-deep), #e6c86a); }
+.podium-2 .podium-block { height: 110px; background: linear-gradient(180deg, #e0e0e0, #b8b8b8); }
+.podium-3 .podium-block { height: 70px; background: linear-gradient(180deg, var(--peach-deep), #d9a88a); }
+
+.podium-racer {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    animation: bob 0.6s ease-in-out infinite alternate;
+}
+
+.confetti {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    animation: confetti-fall 3s linear infinite;
+}
+
+@keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   Navigation between mockup screens
+   ============================================================ */
+
+.mockup-nav {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px 20px;
+    border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(180, 140, 180, 0.3);
+    z-index: 100;
+}
+
+.mockup-nav a {
+    text-decoration: none;
+    color: var(--text-medium);
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    transition: all 0.2s;
+}
+
+.mockup-nav a:hover,
+.mockup-nav a.active {
+    background: var(--pink-soft);
+    color: var(--pink-deep);
+}
+
+/* ============================================================
+   Screen label (for mockup identification)
+   ============================================================ */
+
+.screen-label {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--text-medium);
+    box-shadow: 0 2px 10px rgba(180, 140, 180, 0.2);
+    z-index: 100;
+}
+
+.screen-label strong {
+    color: var(--pink-deep);
+}
+
+/* ============================================================
+   Decorative Elements
+   ============================================================ */
+
+.castle-silhouette {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8rem;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.rainbow-arc {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 200px;
+    border-radius: 200px 200px 0 0;
+    background: linear-gradient(180deg,
+        #ffb3d9 0%, #ffb3d9 14%,
+        #ffd6a8 14%, #ffd6a8 28%,
+        #fff4d6 28%, #fff4d6 42%,
+        #d6f5e6 42%, #d6f5e6 56%,
+        #d6ecff 56%, #d6ecff 70%,
+        #e6d6ff 70%, #e6d6ff 84%,
+        transparent 84%);
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.floating-hearts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.heart-float {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: heart-float 4s ease-in infinite;
+    opacity: 0;
+}
+
+@keyframes heart-float {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    20% { opacity: 0.8; }
+    100% { transform: translateY(-200px) scale(1.2); opacity: 0; }
+}
+
+/* ============================================================
+   Gallery / Index Page
+   ============================================================ */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.gallery-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(180, 140, 180, 0.25);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: var(--text-dark);
+    border: 4px solid transparent;
+}
+
+.gallery-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(180, 140, 180, 0.35);
+    border-color: var(--pink-medium);
+}
+
+.gallery-card-preview {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+}
+
+.gallery-card-info {
+    padding: 20px;
+    text-align: center;
+}
+
+.gallery-card-info h3 {
+    font-family: var(--font-story);
+    font-size: 1.4rem;
+    color: var(--pink-deep);
+    margin-bottom: 8px;
+}
+
+.gallery-card-info p {
+    font-size: 0.95rem;
+    color: var(--text-medium);
+    line-height: 1.5;
+}
+
+.preview-title { background: linear-gradient(135deg, var(--pink-soft), var(--lavender)); }
+.preview-character { background: linear-gradient(135deg, var(--lavender), var(--sky)); }
+.preview-track { background: linear-gradient(135deg, var(--mint), var(--sky)); }
+.preview-race { background: linear-gradient(135deg, var(--peach), var(--pink-soft)); }
+.preview-results { background: linear-gradient(135deg, var(--gold), var(--peach)); }
+
+.gallery-header {
+    text-align: center;
+    padding: 60px 20px 20px;
+}
+
+.gallery-header h1 {
+    font-family: var(--font-story);
+    font-size: 3rem;
+    background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 15px;
+}
+
+.gallery-header p {
+    font-size: 1.2rem;
+    color: var(--text-medium);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
