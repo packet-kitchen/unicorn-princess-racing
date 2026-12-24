@@ -1,7 +1,46 @@
 # 🦄👑 Unicorn Princess Racing
 
-A gentle, storybook-style racing game mockup designed for young children (ages 5-8).
+A gentle, storybook-style racing game for young children (ages 5-8).
 Players steer a princess riding a unicorn through magical tracks using only **left** and **right** controls.
+
+## ▶️ Play the Game
+
+Open **`play.html`** in any web browser (or visit `/play.html` on the GitHub Pages site).
+
+- **Pick a princess** (4 characters, each with her own unicorn)
+- **Pick a track** (Candy Canyon, Rainbow Falls, Enchanted Forest, Castle in the Clouds)
+- **Race 3 laps** against 3 friendly rivals
+
+### Controls
+
+| Action | Keyboard | Touch |
+|--------|----------|-------|
+| Steer left | `←` or `A` | Big left button |
+| Steer right | `→` or `D` | Big right button |
+| Sound on/off | — | 🔊 button in the HUD |
+
+The unicorn runs automatically — no accelerate or brake needed.
+Stay on the road to keep your speed up, and grab **⭐ stars** for a rainbow boost.
+
+### Game features
+
+- 3 laps per race with checkered finish lines and a live position indicator
+- Progress bar showing all racers' positions at a glance
+- Gentle rubber-band AI keeps races close and fun
+- Off-road slowdown with a friendly "steer back" hint (never punishing)
+- Countdown, lap flashes, confetti victory podium, and stars earned
+- WebAudio sound effects with a mute toggle (no audio files needed)
+- Works on desktops, tablets, and phones
+
+### Development
+
+Pure HTML/CSS/JS — no build step, no dependencies.
+
+```
+node test/sim-test.js   # physics simulations: road bounds, steerability, race timing
+```
+
+Files: `play.html` (screens), `js/shared.js` (constants + track math), `js/game.js` (engine), `css/game.css` (game styles).
 
 ## 🎨 Mockup Screens
 
