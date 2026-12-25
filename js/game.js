@@ -11,6 +11,7 @@ let race = null;
 let rafId = null;
 let lastTime = 0;
 let grassGradient = null;
+let skyGradient = null;
 
 const keys = { left: false, right: false };
 const touch = { left: false, right: false };
@@ -67,8 +68,17 @@ function stopRace() {
   race = null;
 }
 
-function screenY(d) {
-  return PLAYER_Y - (d - race.player.distance);
+function cameraDistance() {
+  return race.player.distance - CAMERA_BACK;
+}
+
+function project(d, x) {
+  return projectPoint(d, x, cameraDistance(), race.cameraX);
+}
+
+function playerScreen() {
+  const p = race.player;
+  return projectPoint(p.distance, p.x, cameraDistance(), race.cameraX);
 }
 
 function inputDirection() {
@@ -98,6 +108,7 @@ function createRaceState(character, track) {
       name: c.name.replace('Princess ', ''),
       emoji: c.emoji,
       icon: c.icon,
+      character: c,
       distance,
       baseSpeed: track.aiSpeed + i * 0.06,
       speed: 0,
@@ -109,12 +120,14 @@ function createRaceState(character, track) {
     track,
     character,
     totalDist,
+    cameraX: roadX(0, track.curveSeed),
     player: {
       x: roadX(0, track.curveSeed),
       distance: 0,
       speed: 0,
       boost: 0,
       offroad: false,
+      steerVisual: 0,
     },
     ais,
     items,
@@ -134,6 +147,7 @@ function startRace() {
   if (rafId) cancelAnimationFrame(rafId);
   race = createRaceState(selectedCharacter, selectedTrack);
   grassGradient = null;
+  skyGradient = null;
   buildProgressDots();
   showScreen('screen-race');
   updateHud();
@@ -176,6 +190,7 @@ function update(dt, dtSec) {
   if (race.lapFlash > 0) race.lapFlash -= dtSec;
 
   const dir = inputDirection();
+  p.steerVisual += (dir - p.steerVisual) * Math.min(1, 0.16 * dt);
   p.x = clamp(p.x + dir * STEER_SPEED * dt, 24, CANVAS_W - 24);
 
   const center = roadX(p.distance, t.curveSeed);
@@ -188,6 +203,7 @@ function update(dt, dtSec) {
   }
   p.speed += (target - p.speed) * Math.min(1, 0.09 * dt);
   p.distance += p.speed * dt;
+  race.cameraX += (p.x - race.cameraX) * Math.min(1, 0.1 * dt);
 
   race.ais.forEach((ai, i) => {
     const rubber = clamp((p.distance - ai.distance) * 0.0009, -0.7, 1.0);
@@ -203,11 +219,15 @@ function update(dt, dtSec) {
       p.boost = BOOST_FRAMES;
       blip(660, 0.09);
       setTimeout(() => blip(990, 0.16), 90);
-      spawnSparkles(it.x, screenY(it.distance), 14);
+      const pos = project(it.distance, it.x);
+      spawnSparkles(pos.x, pos.y - 24 * pos.scale, 14);
     }
   });
 
-  if (p.boost > 0 && Math.random() < 0.5 * dt) spawnSparkles(p.x, PLAYER_Y + 16, 1);
+  if (p.boost > 0 && Math.random() < 0.5 * dt) {
+    const pos = playerScreen();
+    spawnSparkles(pos.x + (Math.random() - 0.5) * 50, pos.y, 1);
+  }
   if (p.offroad && Math.random() < 0.25 * dt) spawnDust();
 
   const lapNow = clamp(Math.floor(p.distance / TRACK_LENGTH) + 1, 1, TOTAL_LAPS);
@@ -226,13 +246,21 @@ function update(dt, dtSec) {
 
 function render() {
   const t = race.track;
+  if (!skyGradient) {
+    skyGradient = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
+    skyGradient.addColorStop(0, '#ffd6e8');
+    skyGradient.addColorStop(1, '#d6ecff');
+  }
   if (!grassGradient) {
-    grassGradient = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+    grassGradient = ctx.createLinearGradient(0, HORIZON_Y, 0, CANVAS_H);
     grassGradient.addColorStop(0, t.grass[0]);
     grassGradient.addColorStop(1, t.grass[1]);
   }
-  ctx.fillStyle = grassGradient;
+  ctx.fillStyle = skyGradient;
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+  ctx.fillStyle = grassGradient;
+  ctx.fillRect(0, HORIZON_Y, CANVAS_W, CANVAS_H - HORIZON_Y);
+  drawSky();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   drawRoad();
@@ -243,123 +271,361 @@ function render() {
   drawParticles();
 }
 
-function drawRoad() {
-  const p = race.player;
-  const seed = race.track.curveSeed;
-  const step = 14;
+function drawSky() {
+  const t = race.track;
+  ctx.fillStyle = 'rgba(255, 244, 214, 0.85)';
   ctx.beginPath();
-  for (let y = -step; y <= CANVAS_H + step; y += step) {
-    const x = roadX(p.distance + (PLAYER_Y - y), seed) - ROAD_WIDTH / 2;
-    if (y === -step) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  for (let y = CANVAS_H + step; y >= -step; y -= step) {
-    ctx.lineTo(roadX(p.distance + (PLAYER_Y - y), seed) + ROAD_WIDTH / 2, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = race.track.road;
+  ctx.arc(675, 72, 36, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = race.track.roadEdge;
-  ctx.lineWidth = 5;
-  ctx.stroke();
 
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  const d0 = p.distance - (CANVAS_H - PLAYER_Y) - 40;
-  const d1 = p.distance + PLAYER_Y + 40;
-  for (let d = Math.floor(d0 / 42) * 42; d <= d1; d += 42) {
+  const span = CANVAS_W + 260;
+  for (let i = 0; i < 6; i++) {
+    const base = hashRand(i * 19.3) * span;
+    const shift = race.cameraX * 0.18 + race.player.distance * 0.02;
+    const x = ((base - shift) % span + span) % span - 130;
+    const y = 45 + hashRand(i * 7.7) * 105;
+    const s = 0.65 + hashRand(i * 11.1) * 0.75;
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + hashRand(i * 5.2) * 0.25})`;
     ctx.beginPath();
-    ctx.arc(roadX(d, seed), screenY(d), 4, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 42 * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 25 * s, y + 4 * s, 25 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 28 * s, y + 5 * s, 28 * s, 12 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y - 10 * s, 25 * s, 18 * s, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = t.grass[1];
+  ctx.beginPath();
+  ctx.moveTo(0, HORIZON_Y + 35);
+  for (let x = 0; x <= CANVAS_W; x += 30) {
+    const y = HORIZON_Y - 8 - Math.sin(x * 0.008 + t.curveSeed) * 18;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(CANVAS_W, HORIZON_Y + 35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function fillQuad(a, b, c, d, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.lineTo(c.x, c.y);
+  ctx.lineTo(d.x, d.y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function strokeProjectedLine(points, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+}
+
+function drawRoad() {
+  const t = race.track;
+  const start = cameraDistance() + CAMERA_NEAR;
+  const end = cameraDistance() + CAMERA_FAR;
+  const points = [];
+
+  for (let d = start; d < end; d += 50) {
+    const center = roadX(d, t.curveSeed);
+    points.push({
+      d,
+      left: project(d, center - ROAD_WIDTH / 2),
+      right: project(d, center + ROAD_WIDTH / 2),
+    });
+  }
+  const centerEnd = roadX(end, t.curveSeed);
+  points.push({
+    d: end,
+    left: project(end, centerEnd - ROAD_WIDTH / 2),
+    right: project(end, centerEnd + ROAD_WIDTH / 2),
+  });
+
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.left.x, p.left.y);
+    else ctx.lineTo(p.left.x, p.left.y);
+  });
+  for (let i = points.length - 1; i >= 0; i--) {
+    ctx.lineTo(points[i].right.x, points[i].right.y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = t.road;
+  ctx.fill();
+
+  for (let i = points.length - 1; i > 0; i--) {
+    if (Math.floor(points[i].d / 100) % 2 === 0) {
+      fillQuad(
+        points[i].left, points[i].right,
+        points[i - 1].right, points[i - 1].left,
+        'rgba(255, 255, 255, 0.07)'
+      );
+    }
+  }
+
+  strokeProjectedLine(points.map((p) => p.left), t.roadEdge, 5);
+  strokeProjectedLine(points.map((p) => p.right), t.roadEdge, 5);
+
+  for (let d = Math.ceil(start / 46) * 46; d < end; d += 46) {
+    const pos = project(d, roadX(d, t.curveSeed));
+    const radius = clamp(4 * pos.scale, 0.7, 14);
+    ctx.globalAlpha = clamp(1.25 - pos.depth / CAMERA_FAR, 0.15, 0.9);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y, radius, radius * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawFinishLines() {
-  const p = race.player;
-  const seed = race.track.curveSeed;
-  const size = 18;
+  const t = race.track;
+  const start = cameraDistance() + CAMERA_NEAR;
+  const end = cameraDistance() + CAMERA_FAR;
+  const cols = 14;
+  const cellW = ROAD_WIDTH / cols;
+  const cellD = 24;
+
   for (let k = 1; k <= TOTAL_LAPS; k++) {
     const d = k * TRACK_LENGTH;
-    const y = screenY(d);
-    if (y < -30 || y > CANVAS_H + 30) continue;
-    const cx = roadX(d, seed);
-    for (let row = 0; row < 2; row++) {
-      for (let i = 0; i < Math.ceil(ROAD_WIDTH / size); i++) {
-        ctx.fillStyle = (i + row) % 2 ? '#ffffff' : '#5a4a5a';
-        ctx.fillRect(cx - ROAD_WIDTH / 2 + i * size, y - size + row * size, size, size);
+    if (d < start || d > end) continue;
+    const center = roadX(d, t.curveSeed);
+    for (let row = 1; row >= 0; row--) {
+      for (let col = 0; col < cols; col++) {
+        const x0 = center - ROAD_WIDTH / 2 + col * cellW;
+        const x1 = x0 + cellW;
+        const d0 = d + row * cellD;
+        const d1 = d0 + cellD;
+        fillQuad(
+          project(d0, x0), project(d0, x1),
+          project(d1, x1), project(d1, x0),
+          (col + row) % 2 ? '#ffffff' : '#5a4a5a'
+        );
       }
     }
   }
 }
 
 function drawDecorations() {
-  const p = race.player;
   const t = race.track;
   const seg = 110;
-  const dMin = p.distance - (CANVAS_H - PLAYER_Y) - seg;
-  const dMax = p.distance + PLAYER_Y + seg;
-  ctx.font = '30px serif';
-  for (let k = Math.floor(dMin / seg); k <= Math.ceil(dMax / seg); k++) {
+  const start = cameraDistance() + CAMERA_NEAR;
+  const end = cameraDistance() + CAMERA_FAR;
+  const visible = [];
+
+  for (let k = Math.floor(start / seg); k <= Math.ceil(end / seg); k++) {
     for (const side of [-1, 1]) {
       const r = hashRand(k * 2.3 + (side > 0 ? 17.7 : 0) + t.curveSeed * 13);
       if (r < 0.25) continue;
       const d = k * seg + hashRand(k * 9.1 + side) * seg;
+      if (d < start || d > end) continue;
       const off = ROAD_WIDTH / 2 + 34 + hashRand(k * 5.3 + side * 3) * 130;
       const x = roadX(d, t.curveSeed) + side * off;
-      if (x < -40 || x > CANVAS_W + 40) continue;
-      const y = screenY(d);
-      if (y < -40 || y > CANVAS_H + 40) continue;
+      const pos = project(d, x);
+      const size = clamp(30 * pos.scale, 7, 110);
+      if (pos.x < -size || pos.x > CANVAS_W + size) continue;
+      if (pos.y < HORIZON_Y - 30 || pos.y > CANVAS_H + size) continue;
       const emoji = t.decor[Math.floor(hashRand(k * 3.9 + side * 7) * t.decor.length)];
-      ctx.fillText(emoji, x, y);
+      visible.push({ d, pos, size, emoji });
     }
   }
+
+  visible.sort((a, b) => b.d - a.d);
+  visible.forEach((item) => {
+    ctx.globalAlpha = clamp(1.15 - item.pos.depth / CAMERA_FAR, 0.2, 1);
+    ctx.font = `${item.size}px serif`;
+    ctx.fillText(item.emoji, item.pos.x, item.pos.y - item.size * 0.35);
+  });
+  ctx.globalAlpha = 1;
 }
 
 function drawItems() {
-  race.items.forEach((it) => {
-    if (it.taken) return;
-    const y = screenY(it.distance);
-    if (y < -50 || y > CANVAS_H + 50) return;
-    const bob = Math.sin(race.time * 3 + it.phase) * 5;
+  const start = cameraDistance() + CAMERA_NEAR;
+  const end = cameraDistance() + CAMERA_FAR;
+  const visible = race.items.filter((it) => !it.taken && it.distance >= start && it.distance <= end)
+    .map((it) => ({ it, pos: project(it.distance, it.x) }))
+    .sort((a, b) => b.pos.depth - a.pos.depth);
+
+  visible.forEach(({ it, pos }) => {
+    const radius = clamp(20 * pos.scale, 3, 64);
+    const bob = Math.sin(race.time * 3 + it.phase) * 5 * pos.scale;
+    const y = pos.y - radius * 1.5 + bob;
+    if (pos.x < -radius || pos.x > CANVAS_W + radius || y > CANVAS_H + radius) return;
+    ctx.globalAlpha = clamp(1.2 - pos.depth / CAMERA_FAR, 0.2, 1);
     ctx.fillStyle = 'rgba(255, 244, 214, 0.95)';
     ctx.strokeStyle = '#ffd98a';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = clamp(3 * pos.scale, 1, 7);
     ctx.beginPath();
-    ctx.arc(it.x, y + bob, 20, 0, Math.PI * 2);
+    ctx.arc(pos.x, y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.font = '24px serif';
-    ctx.fillText('⭐', it.x, y + bob + 1);
+    ctx.font = `${clamp(24 * pos.scale, 8, 76)}px serif`;
+    ctx.fillText('⭐', pos.x, y + 1);
   });
+  ctx.globalAlpha = 1;
 }
 
 function drawRacers() {
-  const p = race.player;
-  const list = race.ais.map((ai) => ({
-    x: ai.x, y: screenY(ai.distance), emoji: ai.emoji, name: ai.name, size: 44,
-  })).concat([{
-    x: p.x, y: PLAYER_Y, emoji: race.character.emoji, name: 'You', size: 52, you: true,
-  }]).filter((e) => e.y > -70 && e.y < CANVAS_H + 70)
-    .sort((a, b) => a.y - b.y);
+  const start = cameraDistance() + CAMERA_NEAR;
+  const end = cameraDistance() + CAMERA_FAR;
+  const visible = race.ais.filter((ai) => ai.distance >= start && ai.distance <= end)
+    .map((ai) => ({ ai, pos: project(ai.distance, ai.x) }))
+    .sort((a, b) => b.pos.depth - a.pos.depth);
 
-  list.forEach((e) => {
-    ctx.fillStyle = 'rgba(90, 60, 90, 0.18)';
-    ctx.beginPath();
-    ctx.ellipse(e.x, e.y + e.size * 0.42, e.size * 0.5, e.size * 0.16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (e.you && p.boost > 0) {
-      ctx.strokeStyle = 'rgba(255, 215, 120, 0.9)';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.ellipse(e.x, e.y + 6, e.size * 0.62, e.size * 0.3, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.font = `${e.size}px serif`;
-    ctx.fillStyle = '#5a4a5a';
-    ctx.fillText(e.emoji, e.x, e.y);
-    ctx.font = '600 11px "Comic Sans MS", cursive';
-    ctx.fillStyle = e.you ? '#ff8fc7' : 'rgba(90,74,90,0.75)';
-    ctx.fillText(e.name, e.x, e.y + e.size * 0.62);
+  visible.forEach(({ ai, pos }, i) => {
+    const size = clamp(60 * CAMERA_BACK / pos.depth, 7, 150);
+    if (pos.x < -size || pos.x > CANVAS_W + size || pos.y > CANVAS_H + size * 2) return;
+    drawRacer(pos.x, pos.y, size, ai.character, Math.sin(race.time * 2 + i) * 0.12, false, ai.name);
   });
+
+  const pos = playerScreen();
+  drawRacer(pos.x, pos.y, 64, race.character, race.player.steerVisual, true, 'You');
+}
+
+function drawRacer(x, groundY, size, character, steer, you, name) {
+  const p = race.player;
+  ctx.fillStyle = 'rgba(90, 60, 90, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(x, groundY + 3, size * 0.48, size * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (you && p.boost > 0) {
+    ctx.strokeStyle = 'rgba(255, 215, 120, 0.95)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 2, size * 0.65, size * 0.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.translate(x, groundY);
+  ctx.rotate(steer * 0.07);
+  ctx.scale(size / 60, size / 60);
+  ctx.translate(0, Math.sin(race.time * 14) * 1.5);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (you && p.boost > 0) {
+    const colors = ['#ff8fc7', '#ffe6a8', '#a8e6cf', '#b3d9ff', '#c9b3ff'];
+    colors.forEach((color, i) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-18 + i * 9, -14);
+      ctx.quadraticCurveTo(-24 + i * 12, 4, -18 + i * 9 + Math.sin(race.time * 16 + i) * 5, 26);
+      ctx.stroke();
+    });
+  }
+
+  ctx.strokeStyle = character.color;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-12, -34);
+  ctx.quadraticCurveTo(-34, -14, -15 + Math.sin(race.time * 9) * 4, 8);
+  ctx.stroke();
+  ctx.strokeStyle = '#fffaf5';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-14, -32);
+  ctx.quadraticCurveTo(-28, -12, -13, 5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#e9e0ef';
+  [-19, -9, 9, 19].forEach((legX) => {
+    ctx.fillRect(legX - 4, -30, 8, 29);
+    fillEllipse(legX, -1, 6, 4, '#d4c4d8');
+  });
+
+  fillEllipse(0, -38, 30, 25, '#fffaf5', character.color, 3);
+  fillEllipse(8, -65, 16, 23, '#fffaf5', character.color, 3);
+  fillEllipse(15, -79, 19, 16, '#fffaf5', character.color, 3);
+  fillPolygon([[4, -88], [1, -104], [15, -91]], '#fffaf5', character.color, 2);
+  fillPolygon([[25, -90], [35, -103], [33, -84]], '#fffaf5', character.color, 2);
+  fillPolygon([[25, -91], [36, -117], [32, -87]], '#ffe6a8', '#d9b85c', 2);
+
+  ctx.strokeStyle = character.color;
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(3, -88);
+  ctx.quadraticCurveTo(-8, -68, 0, -48);
+  ctx.stroke();
+
+  fillPolygon([[-15, -72], [13, -72], [23, -38], [-23, -38]], character.color, '#ffffff', 2);
+  fillEllipse(-2, -82, 15, 20, character.color);
+  fillEllipse(-18, -77, 5, 12, '#ffdfd3');
+  fillEllipse(13, -77, 5, 12, '#ffdfd3');
+  ctx.fillStyle = '#ffdfd3';
+  ctx.fillRect(-9, -96, 10, 12);
+
+  fillEllipse(-3, -110, 17, 18, character.hair);
+  fillPolygon([[-18, -114], [11, -114], [17, -76], [-3, -66], [-21, -78]], character.hair);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-10, -108);
+  ctx.quadraticCurveTo(-15, -88, -8, -74);
+  ctx.stroke();
+
+  fillPolygon([
+    [-17, -123], [-19, -140], [-9, -131], [-3, -145],
+    [4, -131], [14, -140], [12, -123],
+  ], '#ffe6a8', '#d9b85c', 2);
+  fillEllipse(-3, -124, 12, 4, '#ffd98a');
+  fillEllipse(-11, -132, 2.5, 2.5, '#ff8fc7');
+  fillEllipse(-3, -137, 2.5, 2.5, '#b3d9ff');
+  fillEllipse(7, -132, 2.5, 2.5, '#ff8fc7');
+
+  ctx.restore();
+
+  if (you || size > 16) {
+    ctx.font = `600 ${clamp(size * 0.18, 8, 13)}px "Comic Sans MS", cursive`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeText(name, x, groundY + Math.max(12, size * 0.22));
+    ctx.fillStyle = you ? '#ff8fc7' : '#5a4a5a';
+    ctx.fillText(name, x, groundY + Math.max(12, size * 0.22));
+  }
+}
+
+function fillEllipse(x, y, rx, ry, fill, stroke, width) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width || 1;
+    ctx.stroke();
+  }
+}
+
+function fillPolygon(points, fill, stroke, width) {
+  ctx.beginPath();
+  points.forEach((point, i) => {
+    if (i === 0) ctx.moveTo(point[0], point[1]);
+    else ctx.lineTo(point[0], point[1]);
+  });
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width || 1;
+    ctx.stroke();
+  }
 }
 
 function spawnSparkles(x, y, n) {
@@ -378,11 +644,11 @@ function spawnSparkles(x, y, n) {
 }
 
 function spawnDust() {
-  const p = race.player;
+  const pos = playerScreen();
   race.particles.push({
     emoji: '💨',
-    x: p.x + (Math.random() - 0.5) * 40,
-    y: PLAYER_Y + 22,
+    x: pos.x + (Math.random() - 0.5) * 50,
+    y: pos.y + 8,
     vx: (Math.random() - 0.5) * 0.8,
     vy: 1.4 + Math.random(),
     life: 24,

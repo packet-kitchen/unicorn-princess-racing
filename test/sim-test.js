@@ -30,6 +30,32 @@ check(
   'ordinal failed'
 );
 
+const playerProjection = S.projectPoint(1000, 440, 720, 400);
+check(Math.abs(playerProjection.x - (S.CANVAS_W / 2 + 40 * S.FOCAL_LENGTH / S.CAMERA_BACK)) < 0.001,
+  'chase camera should project player lateral offset');
+check(Math.abs(playerProjection.y - S.PLAYER_Y) < 0.001,
+  `player should project to y=${S.PLAYER_Y}, got ${playerProjection.y}`);
+check(S.projectPoint(900, 400, 1000, 400).scale === 0, 'points behind the camera should be culled');
+
+const nearProjection = S.projectPoint(1000, 400, 0, 400);
+const farProjection = S.projectPoint(2000, 400, 0, 400);
+check(farProjection.y < nearProjection.y && farProjection.y > S.HORIZON_Y,
+  'distant road should approach the horizon');
+check(farProjection.scale < nearProjection.scale, 'distant objects should be smaller');
+
+for (const t of S.TRACKS) {
+  for (let d = 0; d <= S.TRACK_LENGTH * S.TOTAL_LAPS; d += 100) {
+    const center = S.roadX(d, t.curveSeed);
+    const cameraDistance = d - S.CAMERA_BACK;
+    const left = S.projectPoint(d, center - S.ROAD_WIDTH / 2, cameraDistance, center);
+    const right = S.projectPoint(d, center + S.ROAD_WIDTH / 2, cameraDistance, center);
+    check(left.x >= 0 && right.x <= S.CANVAS_W, `${t.id}: road too wide at player depth for d=${d}`);
+    check(Math.abs(left.y - S.PLAYER_Y) < 0.001 && Math.abs(right.y - S.PLAYER_Y) < 0.001,
+      `${t.id}: player-depth road should share the player ground line`);
+  }
+}
+console.log('Chase camera projection checks passed');
+
 function simulate(steer, track) {
   const total = S.TRACK_LENGTH * S.TOTAL_LAPS;
   let x = S.roadX(0, track.curveSeed);
