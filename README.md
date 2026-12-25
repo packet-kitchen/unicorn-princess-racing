@@ -24,6 +24,8 @@ Stay on the road to keep your speed up, and grab **⭐ stars** for a rainbow boo
 
 ### Game features
 
+- Mario Kart–style chase camera with a rear-view princess and unicorn
+- Perspective road, scenery, items, and rivals that shrink toward the horizon
 - 3 laps per race with checkered finish lines and a live position indicator
 - Progress bar showing all racers' positions at a glance
 - Gentle rubber-band AI keeps races close and fun
@@ -37,10 +39,11 @@ Stay on the road to keep your speed up, and grab **⭐ stars** for a rainbow boo
 Pure HTML/CSS/JS — no build step, no dependencies.
 
 ```
-node test/sim-test.js   # physics simulations: road bounds, steerability, race timing
+node test/sim-test.js       # physics and camera projections
+node test/render-smoke.js   # execute the real game loop with a validating canvas stub
 ```
 
-Files: `play.html` (screens), `js/shared.js` (constants + track math), `js/game.js` (engine), `css/game.css` (game styles).
+Files: `play.html` (screens), `js/shared.js` (constants + track/camera math), `js/game.js` (engine), `css/game.css` (game styles).
 
 ## 🎨 Mockup Screens
 
