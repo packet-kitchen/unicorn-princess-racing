@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Play - Unicorn Princess Racing</title>
+    <link rel="stylesheet" href="css/storybook.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div class="storybook-bg">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="sparkle" style="top: 10%; left: 5%;"></div>
+        <div class="sparkle" style="top: 20%; left: 90%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 50%; left: 3%; animation-delay: 1s;"></div>
+        <div class="sparkle" style="top: 70%; left: 95%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <section id="screen-title" class="screen active">
+        <div class="screen-frame" style="text-align: center; padding: 50px 40px;">
+            <div style="font-size: 5rem; margin-bottom: 10px;">🦄👑</div>
+            <h1 class="title-magical">Unicorn Princess<br>Racing</h1>
+            <p class="subtitle">A magical adventure awaits!</p>
+
+            <div class="how-to">
+                <div class="how-to-row"><span class="how-to-icon">← →</span><span>Steer left and right</span></div>
+                <div class="how-to-row"><span class="how-to-icon">⭐</span><span>Grab stars for a rainbow boost</span></div>
+                <div class="how-to-row"><span class="how-to-icon">🏁</span><span>Race 3 laps to win</span></div>
+            </div>
+
+            <button id="btn-play" class="btn-magical btn-large">Play!</button>
+
+            <p style="margin-top: 25px;">
+                <a href="index.html" style="color: var(--text-medium);">← Back to mockup gallery</a>
+            </p>
+        </div>
+    </section>
+
+    <section id="screen-character" class="screen">
+        <div class="screen-frame">
+            <h2 class="section-title">Choose Your Princess!</h2>
+            <p class="subtitle" style="margin-bottom: 20px;">Each princess has her own magical unicorn</p>
+            <div class="card-row" id="character-cards"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="btn-to-track" class="btn-magical">Choose Track →</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-track" class="screen">
+        <div class="screen-frame">
+            <h2 class="section-title">Pick a Magical Track!</h2>
+            <p class="subtitle" style="margin-bottom: 20px;">Where shall we race today?</p>
+            <div class="card-row" id="track-cards"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="btn-start-race" class="btn-magical btn-mint">Let's Race! 🏁</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-race" class="screen">
+        <div class="game-shell">
+            <div class="hud-top">
+                <div class="hud-item"><span id="hud-position" class="hud-position">1st</span></div>
+                <div class="hud-item"><span id="hud-lap" class="hud-lap">Lap 1/3</span></div>
+                <div class="hud-item">
+                    <span style="font-size: 0.9rem; color: var(--text-medium);">Boost</span>
+                    <div id="hud-boost" class="hud-item-slot">🌈</div>
+                </div>
+                <button id="btn-sound" class="btn-icon" aria-label="Toggle sound">🔊</button>
+            </div>
+
+            <div class="canvas-wrap">
+                <canvas id="game-canvas" width="800" height="600"></canvas>
+                <div id="countdown-overlay"></div>
+                <div id="hud-hint">Steer back to the road! 🛤️</div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progress-dots"></div>
+                <div class="progress-flag">🏁</div>
+            </div>
+
+            <div class="controls-area">
+                <button id="btn-left" class="btn-steer" aria-label="Steer left">←</button>
+                <div class="controls-label">Steer</div>
+                <button id="btn-right" class="btn-steer btn-right" aria-label="Steer right">→</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="screen-results" class="screen">
+        <div class="screen-frame" style="text-align: center;">
+            <div id="results-emoji" style="font-size: 4rem; margin-bottom: 5px;">🏆</div>
+            <h2 id="results-title" class="section-title" style="font-size: 2.5rem;">You Won!</h2>
+            <p id="results-subtitle" class="subtitle"></p>
+            <div id="results-standings" class="standings"></div>
+            <div id="results-stars" style="font-size: 2.5rem; margin: 10px 0;"></div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px; flex-wrap: wrap;">
+                <button id="btn-again" class="btn-magical btn-mint">Race Again</button>
+                <button id="btn-change-track" class="btn-magical btn-gold">Change Track</button>
+                <button id="btn-menu" class="btn-magical">Main Menu</button>
+            </div>
+        </div>
+        <div id="results-confetti"></div>
+    </section>
+
+    <script src="js/shared.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
